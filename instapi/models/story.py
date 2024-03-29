@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import field
-from typing import List, Type
+
+from typing_extensions import Self
 
 from ..client import client
 from ..types import StrDict
-from .base import ModelT_co
 from .resource import ResourceContainer
 from .user import User
 
@@ -17,10 +17,10 @@ class Story(ResourceContainer):
 
     # TODO: Add ability to send reactions on the story
 
-    mentions: List[User] = field(hash=False)
+    mentions: list[User] = field(hash=False)
 
     @classmethod
-    def create(cls: Type[ModelT_co], data: StrDict) -> ModelT_co:
+    def create(cls, data: StrDict) -> Self:
         """
         Information about users mentions in a story located in reel_mentions.
         reel_mentions is a complicated name, move it to simple mentions.
@@ -28,7 +28,7 @@ class Story(ResourceContainer):
         :param data: information about a story
         :return: Story instance
         """
-        return super().create(  # type: ignore
+        return super().create(
             {
                 **data,
                 "mentions": [User.create(d["user"]) for d in data.get("reel_mentions", ())],

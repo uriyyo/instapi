@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import field
-from typing import Any, Iterable, List, Optional, Tuple, Type
+from typing import Any
+
+from typing_extensions import Self
 
 from ..cache import cached
 from ..client import client
 from ..types import StrDict
 from ..utils import process_many, to_list
-from .base import BaseModel, ModelT_co
+from .base import BaseModel
 from .media import Media
 from .user import User
 
@@ -21,9 +24,9 @@ class Message(BaseModel):
     story_share: StrDict = field(default_factory=dict)
 
     @classmethod
-    def create(cls: Type[ModelT_co], data: StrDict) -> ModelT_co:
+    def create(cls, data: StrDict) -> Self:
         user_id = data.pop("user_id")
-        return super().create({"user": User.get(user_id), **data})  # type: ignore
+        return super().create({"user": User.get(user_id), **data})
 
     def as_dict(self) -> StrDict:
         data = super().as_dict()
@@ -36,12 +39,12 @@ class Direct(BaseModel):
     thread_title: str
     thread_type: str
     is_group: bool
-    users: Tuple[User]
-    thread_id: Optional[int] = None
+    users: tuple[User]
+    thread_id: int | None = None
 
     @classmethod
-    def create(cls: Type[ModelT_co], data: Any) -> ModelT_co:
-        return super().create(  # type: ignore
+    def create(cls, data: Any) -> Self:
+        return super().create(
             {
                 **data,
                 "users": tuple(map(User.create, data["users"])),
@@ -50,24 +53,22 @@ class Direct(BaseModel):
 
     @classmethod
     def iter_directs(cls) -> Iterable[Direct]:
-        for response in process_many(
-            client.direct_v2_inbox, key="cursor", key_path="inbox.oldest_cursor"
-        ):
+        for response in process_many(client.direct_v2_inbox, key="cursor", key_path="inbox.oldest_cursor"):
             yield from map(Direct.create, response["inbox"]["threads"])
 
     @classmethod
-    def directs(cls, limit: Optional[int] = None) -> List[Direct]:
+    def directs(cls, limit: int | None = None) -> list[Direct]:
         return to_list(cls.iter_directs(), limit)
 
     @classmethod
     @cached
-    def with_user(cls: Type[ModelT_co], user: User) -> ModelT_co:
+    def with_user(cls, user: User) -> Self:
         result = client.direct_v2_get_by_participants(user)
 
         try:
             return cls.create(result["thread"])
         except KeyError:
-            return cls(user.username, "private", False, (user,))  # type: ignore
+            return cls(user.username, "private", False, (user,))
 
     def iter_message(self) -> Iterable[Message]:
         for response in process_many(
@@ -78,7 +79,7 @@ class Direct(BaseModel):
         ):
             yield from map(Message.create, response["thread"]["items"])
 
-    def messages(self, limit: Optional[int] = None) -> List[Message]:
+    def messages(self, limit: int | None = None) -> list[Message]:
         return to_list(self.iter_message(), limit)
 
     @property

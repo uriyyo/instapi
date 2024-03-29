@@ -1,12 +1,13 @@
+from collections.abc import Callable, Iterable
 from functools import partial
 from itertools import chain
-from typing import Any, Callable, Dict, Iterable, List, Optional, TypeVar
+from typing import Any, TypeVar
 from uuid import uuid1
 
 T = TypeVar("T")
 
 
-def fetch_key(source: Dict, key_path: str) -> Any:
+def fetch_key(source: dict[Any, Any], key_path: str) -> Any:
     for key in key_path.split("."):
         if key in source:
             source = source[key]
@@ -17,12 +18,12 @@ def fetch_key(source: Dict, key_path: str) -> Any:
 
 
 def process_many(
-    fetcher: Callable,
-    pk: Optional[int] = None,
+    fetcher: Callable[..., Any],
+    pk: int | None = None,
     with_rank_token: bool = False,
     key: str = "max_id",
     key_path: str = "next_max_id",
-) -> Iterable:
+) -> Iterable[Any]:
     next_value = None
 
     if pk is not None:
@@ -45,7 +46,7 @@ def process_many(
             break
 
 
-def limited(iterable: Iterable[T], limit: Optional[int] = None) -> Iterable[T]:
+def limited(iterable: Iterable[T], limit: int | None = None) -> Iterable[T]:
     if limit is None:
         yield from iterable
     else:
@@ -55,11 +56,11 @@ def limited(iterable: Iterable[T], limit: Optional[int] = None) -> Iterable[T]:
         yield from (i for _, i in zip(range(limit), iterable))
 
 
-def to_list(iterable: Iterable[T], limit: Optional[int] = None) -> List[T]:
+def to_list(iterable: Iterable[T], limit: int | None = None) -> list[T]:
     return [*limited(iterable, limit=limit)]
 
 
-def flat(source: List[Iterable[T]]) -> List[T]:
+def flat(source: list[Iterable[T]]) -> list[T]:
     """
     Unpack list of iterable into single list
 
@@ -69,7 +70,7 @@ def flat(source: List[Iterable[T]]) -> List[T]:
     return [*chain.from_iterable(source)]
 
 
-def join(iterable: Iterable, separator: str = ",") -> str:
+def join(iterable: Iterable[Any], separator: str = ",") -> str:
     return separator.join(str(s) for s in iterable)
 
 

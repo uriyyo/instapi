@@ -1,19 +1,22 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field, fields
-from typing import AbstractSet, Any, Type, TypeVar, cast
+from dataclasses import Field, asdict, dataclass, field, fields
+from typing import AbstractSet, Any
+
+from typing_extensions import Self, dataclass_transform
 
 from ..types import StrDict
 
-ModelT_co = TypeVar("ModelT_co", bound="BaseModel", covariant=True)
 
-
+@dataclass_transform(
+    field_specifiers=(field, Field),
+)
 class BaseModelMeta(type):
     def __new__(mcs, *args: Any, **kwargs: Any) -> Any:
         cls = super().__new__(mcs, *args, **kwargs)
 
         try:
-            dataclass_kwargs = cls.Config.dataclass_kwargs  # noqa
+            dataclass_kwargs = cls.Config.dataclass_kwargs
         except AttributeError:
             dataclass_kwargs = {}
 
@@ -26,9 +29,9 @@ class BaseModel(metaclass=BaseModelMeta):
         return {f.name for f in fields(cls)} - {"__dataclass_fields__"}
 
     @classmethod
-    def create(cls: Type[ModelT_co], data: Any) -> ModelT_co:
+    def create(cls, data: Any) -> Self:
         # noinspection PyArgumentList
-        return cast(ModelT_co, cls(**{k: data[k] for k in cls.fields() if k in data}))  # type: ignore
+        return cls(**{k: data[k] for k in cls.fields() if k in data})
 
     def as_dict(self) -> StrDict:
         """
@@ -38,10 +41,7 @@ class BaseModel(metaclass=BaseModelMeta):
 
         :return: native instagram representation
         """
-        return {
-            key: value.as_dict() if isinstance(value, BaseModel) else value
-            for key, value in asdict(self).items()
-        }
+        return {key: value.as_dict() if isinstance(value, BaseModel) else value for key, value in asdict(self).items()}
 
 
 class Entity(BaseModel):
@@ -54,12 +54,11 @@ class Entity(BaseModel):
         return self.pk
 
     @classmethod
-    def create(cls: Type[ModelT_co], data: StrDict) -> ModelT_co:
-        return super().create(data)  # type: ignore
+    def create(cls, data: StrDict) -> Self:
+        return super().create(data)
 
 
 __all__ = [
     "BaseModel",
     "Entity",
-    "ModelT_co",
 ]

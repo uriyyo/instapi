@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from collections import Counter
 from collections import Counter as RealCounter
+from collections.abc import Iterable
 from itertools import chain
-from typing import TYPE_CHECKING, Counter, Iterable, List, Optional, cast
+from typing import TYPE_CHECKING, cast
 
 from ..cache import cached
 from ..client import client
@@ -45,7 +47,7 @@ class User(Entity):
         return cls.create(client.username_info(username)["user"])
 
     @classmethod
-    def match_username(cls, username: str, limit: Optional[int] = None) -> List[User]:
+    def match_username(cls, username: str, limit: int | None = None) -> list[User]:
         """
         Search users by username
 
@@ -68,7 +70,7 @@ class User(Entity):
 
         :return: User object
         """
-        return cls.get(client.current_user()["user"]["pk"])
+        return cls.from_username(client.username)
 
     @property
     def biography(self) -> str:
@@ -121,7 +123,7 @@ class User(Entity):
         :return: None
         """
         if self != User.self():
-            raise ValueError()
+            raise ValueError
 
         client.friendships_create(user.pk)
 
@@ -133,7 +135,7 @@ class User(Entity):
         :return: None
         """
         if self != User.self():
-            raise ValueError()
+            raise ValueError
 
         client.friendships_destroy(user.pk)
 
@@ -141,28 +143,28 @@ class User(Entity):
         for feed in self.iter_feeds():
             yield from feed.images()
 
-    def images(self, limit: Optional[int] = None) -> List[Resource]:
+    def images(self, limit: int | None = None) -> list[Resource]:
         return to_list(self.iter_images(), limit=limit)
 
     def iter_videos(self) -> Iterable[Resource]:
         for feed in self.feeds():
             yield from feed.videos()
 
-    def videos(self, limit: Optional[int] = None) -> List[Resource]:
+    def videos(self, limit: int | None = None) -> list[Resource]:
         return to_list(self.iter_videos(), limit=limit)
 
     def iter_resources(self) -> Iterable[Resource]:
         for feed in self.iter_feeds():
             yield from feed.iter_resources()
 
-    def resources(self, limit: Optional[int] = None) -> List[Resource]:
+    def resources(self, limit: int | None = None) -> list[Resource]:
         return to_list(self.iter_resources(), limit=limit)
 
     def iter_followers(self) -> Iterable[User]:
         for result in process_many(client.user_followers, self.pk, with_rank_token=True):
             yield from map(User.create, result["users"])
 
-    def followers(self, limit: Optional[int] = None) -> List[User]:
+    def followers(self, limit: int | None = None) -> list[User]:
         return to_list(self.iter_followers(), limit=limit)
 
     def iter_followings(self) -> Iterable[User]:
@@ -174,7 +176,7 @@ class User(Entity):
         for result in process_many(client.user_following, self.pk, with_rank_token=True):
             yield from map(User.create, result["users"])
 
-    def followings(self, limit: Optional[int] = None) -> List[User]:
+    def followings(self, limit: int | None = None) -> list[User]:
         """
         Generate list of followers
 
@@ -189,7 +191,7 @@ class User(Entity):
         for result in process_many(client.user_feed, self.pk):
             yield from map(Feed.create, result["items"])
 
-    def feeds(self, limit: Optional[int] = None) -> List[Feed]:
+    def feeds(self, limit: int | None = None) -> list[Feed]:
         return to_list(self.iter_feeds(), limit=limit)
 
     def total_comments(self) -> int:
@@ -207,7 +209,7 @@ class User(Entity):
     def iter_liked_by_user(self, user: User) -> Iterable[Feed]:
         return (f for f in self.iter_feeds() if f.liked_by(user))
 
-    def liked_by_user(self, user: User, limit: Optional[int] = None) -> List[Feed]:
+    def liked_by_user(self, user: User, limit: int | None = None) -> list[Feed]:
         return to_list(self.iter_liked_by_user(user), limit=limit)
 
     def iter_stories(self) -> Iterable[Story]:
@@ -216,7 +218,7 @@ class User(Entity):
         items = (client.user_story_feed(self.pk)["reel"] or {}).get("items", ())
         yield from map(Story.create, items)
 
-    def stories(self, limit: Optional[int] = None) -> List[Story]:
+    def stories(self, limit: int | None = None) -> list[Story]:
         return to_list(self.iter_stories(), limit=limit)
 
 

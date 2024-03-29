@@ -11,10 +11,13 @@ from instapi.client import ClientProxy
 
 T = TypeVar("T")
 
+TEST_USERNAME = "test-username"
+
 
 def pytest_configure():
     # Turn on testing mode for ClientProxy
     ClientProxy.is_testing = True
+    ClientProxy.username = TEST_USERNAME
 
 
 def random_bytes(count: int = 10) -> bytes:
@@ -102,7 +105,7 @@ def rand(cls: Type[T], **kwargs) -> T:
         **{
             **{name: _get_rand_type(field.type) for name, field in fields_info.items()},
             **kwargs,
-        }
+        },
     )
 
 
@@ -118,7 +121,7 @@ def rands(cls: Type[T], length: int = 10, **kwargs: Callable[[], Any]) -> List[T
     return [rand(cls, **{k: v() for k, v in kwargs.items()}) for _ in range(length)]
 
 
-@fixture
+@fixture()
 def regular_client_mode():
     """
     Fixture that disable ClientProxy testing mode for single test

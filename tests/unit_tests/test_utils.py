@@ -36,7 +36,7 @@ class TestLimitedAndToList:
     to_list function
     """
 
-    @fixture
+    @fixture()
     def arr(self):
         return [*range(100)]
 
@@ -100,7 +100,7 @@ class TestProcessMany:
             [
                 mocker.call(),
                 *[mocker.call(max_id=m["next_max_id"]) for m in max_ids[:-1]],
-            ]
+            ],
         )
 
     def test_process_many_return_value(self, mocker):

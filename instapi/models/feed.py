@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Iterable, List, Optional, cast
+from collections.abc import Iterable
+from typing import cast
 
 from ..cache import cached
 from ..client import client
@@ -35,14 +36,10 @@ class Feed(ResourceContainer):
         :return: generator with posts from feed
         """
         for result in process_many(client.feed_timeline):
-            yield from (
-                Feed.create(data["media_or_ad"])
-                for data in result["feed_items"]
-                if "media_or_ad" in data
-            )
+            yield from (Feed.create(data["media_or_ad"]) for data in result["feed_items"] if "media_or_ad" in data)
 
     @classmethod
-    def timeline(cls, limit: Optional[int] = None) -> List[Feed]:
+    def timeline(cls, limit: int | None = None) -> list[Feed]:
         """
         Generate list of posts from feed
 
@@ -58,10 +55,10 @@ class Feed(ResourceContainer):
         :return: source of videos or images
         """
         media_info = self._media_info()
-        return media_info.get("carousel_media", [media_info])
+        return media_info.get("carousel_media", [media_info])  # type: ignore[no-any-return]
 
     @cached
-    def user_tags(self) -> List[User]:
+    def user_tags(self) -> list[User]:
         """
         Generate list of Users from Feed usertags
 
@@ -83,7 +80,7 @@ class Feed(ResourceContainer):
         for result in process_many(client.media_likers, self.pk):
             yield from map(User.create, result["users"])
 
-    def likes(self, limit: Optional[int] = None) -> List[User]:
+    def likes(self, limit: int | None = None) -> list[User]:
         """
         Generate list of users, which has liked a post
 
@@ -100,8 +97,7 @@ class Feed(ResourceContainer):
         :return: boolean value
         """
         return any(
-            any(user.pk == u["pk"] for u in result["users"])
-            for result in process_many(client.media_likers, self.pk)
+            any(user.pk == u["pk"] for u in result["users"]) for result in process_many(client.media_likers, self.pk)
         )
 
     def like(self) -> None:
@@ -132,7 +128,7 @@ class Feed(ResourceContainer):
 
             yield from map(Comment.create, result["comments"])
 
-    def comments(self, limit: Optional[int] = None) -> List[Comment]:
+    def comments(self, limit: int | None = None) -> list[Comment]:
         """
         Generate list of comments, which was attached to the post
 

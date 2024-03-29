@@ -9,7 +9,7 @@ from instapi.models.resource import Candidate
 from ..conftest import random_bytes, random_string
 
 
-@fixture
+@fixture()
 def mock_content(mocker):
     content = random_bytes()
     mock = mocker.patch("instapi.Candidate.content", side_effect=lambda: io.BytesIO(content))
@@ -36,7 +36,7 @@ class TestCandidate:
     Test for Candidate class
     """
 
-    @fixture
+    @fixture()
     def mock_requests_get(self, mocker):
         resource_content = random_bytes()
         get_mock = mocker.patch(
@@ -113,14 +113,14 @@ class TestResource:
 
 
 class TestResourceContainer:
-    @fixture
+    @fixture()
     def mock_images(self, mocker, images):
         return mocker.patch(
             "instapi.models.media.Media._media_info",
             return_value=images[0].as_dict(),
         )
 
-    @fixture
+    @fixture()
     def mock_videos(self, mocker, videos):
         return mocker.patch(
             "instapi.models.media.Media._media_info",

@@ -1,16 +1,16 @@
-from typing import Optional, cast
+from typing import cast
 
 from instagram_private_api import Client
 
 from ..types import StrDict
 
 
-class BaseClient(Client):
+class BaseClient(Client):  # type: ignore[misc]
     def _call_api(
         self,
         endpoint: str,
-        params: Optional[StrDict] = None,
-        query: Optional[StrDict] = None,
+        params: StrDict | None = None,
+        query: StrDict | None = None,
         return_response: bool = False,
         unsigned: bool = False,
         version: str = "v1",

@@ -1,7 +1,7 @@
 import os
 import ssl
 from dataclasses import dataclass
-from typing import Any, ClassVar, Optional, cast
+from typing import Any, ClassVar, cast
 
 from instagram_private_api import ClientError
 
@@ -17,7 +17,7 @@ ENV_PASSWORD = os.environ.get("INSTAPI_PASSWORD")
 
 @dataclass
 class ClientProxy:
-    obj: Optional[Client] = None
+    obj: Client | None = None
 
     # Used to return dummy implementation of methods
     is_testing: ClassVar[bool] = False
@@ -27,7 +27,7 @@ class ClientProxy:
             if self.is_testing:
                 return None
 
-            raise ClientNotInitedException()
+            raise ClientNotInitedException
 
         return getattr(self.obj, item)
 
@@ -36,8 +36,8 @@ client: Client = cast(Client, ClientProxy())
 
 
 def bind(
-    username: Optional[str] = ENV_USERNAME,
-    password: Optional[str] = ENV_PASSWORD,
+    username: str | None = ENV_USERNAME,
+    password: str | None = ENV_PASSWORD,
 ) -> None:
     if username is None or password is None:
         raise ValueError("Both username and password should be passed")

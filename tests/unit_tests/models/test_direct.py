@@ -2,7 +2,7 @@ from typing import Generator
 
 from pytest import fixture
 
-from instapi import Direct, Message, User
+from instapi import Direct, User
 from tests.unit_tests.models.conftest import as_dicts
 
 from ..conftest import random_int, random_string
@@ -23,11 +23,11 @@ def test_direct_create(user):
 
 
 class TestDirects:
-    @fixture
+    @fixture()
     def inbox_data(self, directs):
         return {"inbox": {"threads": as_dicts(directs)}}
 
-    @fixture
+    @fixture()
     def mock_inbox(self, mocker, inbox_data):
         return mocker.patch("instapi.client.client.direct_v2_inbox", return_value=inbox_data)
 
@@ -46,11 +46,11 @@ class TestDirects:
 
 
 class TestMessages:
-    @fixture
+    @fixture()
     def message_data(self, direct, messages):
         return {"thread": {"items": as_dicts(messages)}}
 
-    @fixture
+    @fixture()
     def mock_user_get(self, messages, mocker):
         users = {m.user.pk: m.user for m in messages}
 
@@ -59,7 +59,7 @@ class TestMessages:
 
         mocker.patch("instapi.models.user.User.get", side_effect=get)
 
-    @fixture
+    @fixture()
     def mock_thread(self, mocker, message_data, mock_user_get):
         return mocker.patch("instapi.client.client.direct_v2_thread", return_value=message_data)
 

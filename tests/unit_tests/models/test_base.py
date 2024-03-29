@@ -7,7 +7,7 @@ from tests.unit_tests.conftest import random_int, random_string
 class TestBaseModel:
     """Tests for BaseModel class"""
 
-    @fixture
+    @fixture()
     def model_cls(self):
         class TempModel(BaseModel):
             a: int
@@ -16,7 +16,7 @@ class TestBaseModel:
 
         return TempModel
 
-    @fixture
+    @fixture()
     def mocked_fields(self, mocker):
         fields = {"a", "b", "c"}
         mocker.patch("instapi.models.base.BaseModel.fields", return_value=fields)

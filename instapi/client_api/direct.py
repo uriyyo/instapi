@@ -1,13 +1,14 @@
-from typing import Iterable, Optional, Union, cast
+from collections.abc import Iterable
+from typing import Any, SupportsInt, Union, cast
 
 import requests
 from instagram_private_api.errors import ClientError
 
-from ..types import StrDict, SupportsInt_co
+from ..types import StrDict
 from ..utils import join
 from .base import BaseClient
 
-RecipientUsers = Union[SupportsInt_co, Iterable[SupportsInt_co]]
+RecipientUsers = Union[SupportsInt, Iterable[SupportsInt]]
 
 
 class DirectEndpoint(BaseClient):
@@ -17,7 +18,7 @@ class DirectEndpoint(BaseClient):
         braces_count: int = 2,
     ) -> str:
         try:
-            value = join(map(int, cast(Iterable, recipient_users)))
+            value = join(map(int, cast(Iterable[Any], recipient_users)))
         except TypeError:
             value = str(int(cast(str, recipient_users)))
 
@@ -26,7 +27,7 @@ class DirectEndpoint(BaseClient):
     def direct_v2_send_item(
         self,
         recipient_users: RecipientUsers,
-        thread_id: int = None,
+        thread_id: int | None = None,
         *,
         item_type: str,
         item_data: StrDict,
@@ -56,14 +57,14 @@ class DirectEndpoint(BaseClient):
         try:
             response.raise_for_status()
         except requests.HTTPError as e:
-            raise ClientError(str(e), response.status_code, response.text)
+            raise ClientError(str(e), response.status_code, response.text) from e
 
         return cast(StrDict, response.json())
 
     def direct_v2_send_text(
         self,
         recipient_users: RecipientUsers = (),
-        thread_id: int = None,
+        thread_id: int | None = None,
         *,
         text: str,
     ) -> StrDict:
@@ -77,7 +78,7 @@ class DirectEndpoint(BaseClient):
     def direct_v2_send_link(
         self,
         recipient_users: RecipientUsers = (),
-        thread_id: Optional[int] = None,
+        thread_id: int | None = None,
         *,
         text: str = "",
         link: str,
@@ -95,7 +96,7 @@ class DirectEndpoint(BaseClient):
     def direct_v2_send_media_share(
         self,
         recipient_users: RecipientUsers = (),
-        thread_id: Optional[int] = None,
+        thread_id: int | None = None,
         *,
         text: str = "",
         media_type: str = "photo",
@@ -115,7 +116,7 @@ class DirectEndpoint(BaseClient):
     def direct_v2_send_hashtag(
         self,
         recipient_users: RecipientUsers = (),
-        thread_id: Optional[int] = None,
+        thread_id: int | None = None,
         *,
         text: str = "",
         hashtag: str,
@@ -133,7 +134,7 @@ class DirectEndpoint(BaseClient):
     def direct_v2_send_profile(
         self,
         recipient_users: RecipientUsers = (),
-        thread_id: Optional[int] = None,
+        thread_id: int | None = None,
         *,
         text: str = "",
         profile_id: int,

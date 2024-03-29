@@ -1,4 +1,5 @@
 from collections import deque
+from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import partial, wraps
@@ -6,7 +7,7 @@ from hashlib import md5
 from itertools import chain
 from pathlib import Path
 from time import time
-from typing import Any, Callable, Deque, Dict, Optional, Tuple, TypeVar
+from typing import Any, Deque, TypeVar
 
 from instagram_private_api.http import ClientCookieJar
 
@@ -34,7 +35,7 @@ def _get_hash(credentials: Credentials) -> str:  # pragma: no cover
 
 
 # TODO: add tests for cache logic
-def get_from_cache(credentials: Credentials) -> Optional[bytes]:  # pragma: no cover
+def get_from_cache(credentials: Credentials) -> bytes | None:  # pragma: no cover
     cache = _CACHE_ROOT / _get_hash(credentials)
     return cache.read_bytes() if cache.exists() else None
 
@@ -45,20 +46,20 @@ def write_to_cache(credentials: Credentials, cookie: ClientCookieJar) -> None:  
 
 
 CACHED_TIME = ContextVar("CACHED_TIME", default=60)
-CacheKey = Tuple[Tuple, Tuple]
+CacheKey = tuple[tuple[Any, ...], tuple[Any, ...]]
 
 T = TypeVar("T")
 
 
 @dataclass
 class _CacheInfo:
-    cache: Dict[CacheKey, Any]
-    keys: Deque[Tuple[CacheKey, float]]
+    cache: dict[CacheKey, Any]
+    keys: Deque[tuple[CacheKey, float]]
 
 
 def cached(func: Callable[..., T]) -> Callable[..., T]:
-    cache: Dict[CacheKey, Any] = {}
-    keys: Deque[Tuple[CacheKey, float]] = deque()
+    cache: dict[CacheKey, Any] = {}
+    keys: Deque[tuple[CacheKey, float]] = deque()
 
     def _delete_expired_keys() -> None:  # pragma: no cover
         while keys:

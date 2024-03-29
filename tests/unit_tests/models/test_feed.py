@@ -5,21 +5,21 @@ from .conftest import as_dicts
 
 
 class TestFeed:
-    @fixture
+    @fixture()
     def mock_likers(self, mocker, users):
         return mocker.patch(
             "instapi.client.client.media_likers",
             return_value={"users": as_dicts(users)},
         )
 
-    @fixture
+    @fixture()
     def mock_comments(self, mocker, comments):
         return mocker.patch(
             "instapi.client.client.media_comments",
             return_value={"comments": as_dicts(comments)},
         )
 
-    @fixture
+    @fixture()
     def mock_timeline(self, mocker, feeds):
         return mocker.patch(
             "instapi.client.client.feed_timeline",
@@ -112,8 +112,6 @@ class TestFeed:
 
     def test_caption(self, mocker, feed):
         caption = random_string()
-        mocker.patch(
-            "instapi.models.feed.Feed._media_info", return_value={"caption": {"text": caption}}
-        )
+        mocker.patch("instapi.models.feed.Feed._media_info", return_value={"caption": {"text": caption}})
 
         assert feed.caption == caption

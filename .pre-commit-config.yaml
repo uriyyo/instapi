@@ -1,26 +1,26 @@
 repos:
-  - repo: https://github.com/pre-commit/mirrors-isort
-    rev: v5.9.1
+  - repo: local
     hooks:
-      - id: isort
+      - id: ruff-format
+        language: python
+        name: ruff-format
+        pass_filenames: false
+        language_version: python3.10
+        entry: poetry run ruff format instapi tests
 
-  - repo: https://github.com/pycqa/flake8
-    rev: 3.9.2
+  - repo: local
     hooks:
-      - id: flake8
-        additional_dependencies:
-          - flake8-bugbear
+      - id: ruff
+        language: python
+        name: ruff
+        pass_filenames: false
+        language_version: python3.10
+        entry: poetry run ruff check --fix --exit-non-zero-on-fix --show-fixes instapi
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v0.910
+  - repo: local
     hooks:
       - id: mypy
-        exclude: tests
-        additional_dependencies:
-          - types-requests
-
-  - repo: https://github.com/ambv/black
-    rev: 22.3.0
-    hooks:
-      - id: black
-        language_version: python3.7
+        language: python
+        name: mypy
+        pass_filenames: false
+        entry: poetry run mypy --show-error-codes instapi

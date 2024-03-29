@@ -25,4 +25,5 @@ __all__ = [
     "Resources",
     "User",
     "Video",
+    "Message",
 ]

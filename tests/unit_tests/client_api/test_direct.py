@@ -7,7 +7,7 @@ from instapi.client_api.direct import DirectEndpoint
 from ..conftest import random_string
 
 
-@fixture
+@fixture()
 def direct_endpoint(mocker):
     mocker.patch("instagram_private_api.client.Client.login", return_value=None)
     return DirectEndpoint(random_string(), random_string())
@@ -25,13 +25,13 @@ def test_convert_recipient(data, expected):
 
 
 class TestSendItem:
-    @fixture
+    @fixture()
     def response(self):
         r = Response()
         r._content = b'{"key": "value"}'
         return r
 
-    @fixture
+    @fixture()
     def mock_post(self, mocker, response):
         return mocker.patch("requests.post", return_value=response)
 

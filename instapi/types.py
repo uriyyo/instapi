@@ -1,7 +1,7 @@
-from typing import Any, Dict, SupportsInt, Tuple, TypeVar
+from typing import Any, SupportsInt, TypeVar
 
-Credentials = Tuple[str, str]
-StrDict = Dict[str, Any]
+Credentials = tuple[str, str]
+StrDict = dict[str, Any]
 SupportsInt_co = TypeVar("SupportsInt_co", bound=SupportsInt, covariant=True)
 
 __all__ = [

@@ -7,11 +7,11 @@ from instapi.models import Feed, User
 from instapi.models.resource import Resources
 from instapi.utils import flat
 
-from ..conftest import random_int, random_string
+from ..conftest import random_int, random_string, TEST_USERNAME
 from .conftest import as_dicts, create_users
 
 
-@fixture
+@fixture()
 def mock_feeds_with_resources(mocker, feeds, images, videos):
     """
     Fixture that mocks user feeds and feeds resources
@@ -19,9 +19,7 @@ def mock_feeds_with_resources(mocker, feeds, images, videos):
     mocker.patch("instapi.models.User.iter_feeds", return_value=feeds)
     mocker.patch("instapi.models.Media._media_info", return_value={})
 
-    def mocked_resources(
-        resource_data, video: bool = True, image: bool = True
-    ) -> Iterable[Resources]:
+    def mocked_resources(resource_data, video: bool = True, image: bool = True) -> Iterable[Resources]:
         if video:
             yield from videos
         if image:
@@ -30,7 +28,7 @@ def mock_feeds_with_resources(mocker, feeds, images, videos):
     mocker.patch("instapi.Resource.create_resources", side_effect=mocked_resources)
 
 
-@fixture
+@fixture()
 def mock_feeds(mocker, feeds) -> List[Feed]:
     """
     Fixture that mocks user feeds
@@ -43,9 +41,7 @@ def mock_feeds(mocker, feeds) -> List[Feed]:
 
 def test_user_get(user, mocker):
     """Test for User.get classmethod"""
-    user_info_mock = mocker.patch(
-        "instapi.client.client.user_info", return_value={"user": user.as_dict()}
-    )
+    user_info_mock = mocker.patch("instapi.client.client.user_info", return_value={"user": user.as_dict()})
 
     assert User.get(user.pk) == user
 
@@ -54,9 +50,7 @@ def test_user_get(user, mocker):
 
 def test_user_from_username(user, mocker):
     """Test for User.from_username classmethod"""
-    username_info_mock = mocker.patch(
-        "instapi.client.client.username_info", return_value={"user": user.as_dict()}
-    )
+    username_info_mock = mocker.patch("instapi.client.client.username_info", return_value={"user": user.as_dict()})
 
     assert User.from_username(user.username) == user
 
@@ -86,17 +80,12 @@ def test_user_match_username(user, mocker):
 
 def test_user_self(user, mocker):
     """Test for User.self classmethod"""
-    user_info_mock = mocker.patch(
-        "instapi.client.client.user_info", return_value={"user": user.as_dict()}
-    )
-    current_user_mock = mocker.patch(
-        "instapi.client.client.current_user", return_value={"user": user.as_dict()}
-    )
+    user.__dict__["username"] = TEST_USERNAME
+    user_info_mock = mocker.patch("instapi.client.client.username_info", return_value={"user": user.as_dict()})
 
     assert User.self() == user
 
-    current_user_mock.assert_called_once_with()
-    user_info_mock.assert_called_once_with(user.pk)
+    user_info_mock.assert_called_once_with(user.username)
 
 
 def test_user_details(user, mocker):
@@ -216,9 +205,7 @@ def test_followers(mocker, user, users):
     User.iter_followers method
     User.followers method
     """
-    follow_mock = mocker.patch(
-        "instapi.client.client.user_followers", return_value={"users": as_dicts(users)}
-    )
+    follow_mock = mocker.patch("instapi.client.client.user_followers", return_value={"users": as_dicts(users)})
 
     assert [*user.iter_followers()] == users
     follow_mock.assert_called_once()
@@ -242,9 +229,7 @@ def test_followings(mocker, user, users):
     User.iter_followings method
     User.followings method
     """
-    follow_mock = mocker.patch(
-        "instapi.client.client.user_following", return_value={"users": as_dicts(users)}
-    )
+    follow_mock = mocker.patch("instapi.client.client.user_following", return_value={"users": as_dicts(users)})
 
     assert [*user.iter_followings()] == users
     follow_mock.assert_called_once()
