@@ -25,7 +25,7 @@ classifiers = [
 python = "^3.10"
 instagram-private-api = "^1.6.0"
 httpx = "^0.27.0"
-pillow = "^10.2.0"
+pillow = ">=10.2,<13.0"
 pydantic = "^2.6.4"
 typing-extensions = "^4.10.0"
 
